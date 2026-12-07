@@ -21,7 +21,13 @@ BD_path = widgets.Text(
     disabled=False,
     style = style
 )
-
+new_planets_path = widgets.Text(
+    value='depth to mag output/planet mags/jwst_test9',
+    placeholder='Paste here',
+    description='Path to new planet database:',
+    disabled=False,
+    style = style
+)
 
 hl1 = widgets.Text(
     value = 'WASP-12',
@@ -910,15 +916,15 @@ def on_button_clicked(b):
         else:
             fig, ax = plt.subplots(1, 1, figsize =(8, 8))
         if tab.selected_index == 0:
-            ExoCMD.ExoCMD_1 (planets_path.value, BD_path.value, ax, colour, mag, adjusted = adjusted.value,
+            ExoCMD.ExoCMD_1 (planets_path.value, BD_path.value, new_planets_path.value, ax, colour, mag, adjusted = adjusted.value,
                        colourbar = colourbar.value, bb09 = bb09.value, 
                       bbmin=bbmin.value, bbmax=bbmax.value, bbinc=bbinc.value, polynomial=poly.value)
         elif tab.selected_index == 1:
-            ExoCMD.ExoCMD_2 (planets_path.value, BD_path.value, ax, colour, mag, adjusted = adjusted.value,
+            ExoCMD.ExoCMD_2 (planets_path.value, BD_path.value, new_planets_path.value, ax, colour, mag, adjusted = adjusted.value,
                        colourbar = colourbar.value, bb09 = bb09.value, 
                       bbmin=bbmin.value, bbmax=bbmax.value, bbinc=bbinc.value)
         elif tab.selected_index == 2:
-            ExoCMD.ExoCMD_3 (planets_path.value, BD_path.value, ax, colour, mag, adjusted = adjusted.value,
+            ExoCMD.ExoCMD_3 (planets_path.value, BD_path.value, new_planets_path.value, ax, colour, mag, adjusted = adjusted.value,
                        colourbar = colourbar.value, bb09 = bb09.value, 
                       bbmin=bbmin.value, bbmax=bbmax.value, bbinc=bbinc.value, highlight=[[hl1.value.upper(), c1.value]
                                                                                         , [hl2.value.upper(), c2.value]
@@ -941,7 +947,7 @@ def on_button_clicked(b):
                          bbinc = bbinc.value, bb18 = False, synth_file = 'synth_mags.txt')
 
         elif tab.selected_index == 5:
-            ExoCMD.ExoCMD_4 (planets_path.value, BD_path.value, ax, colour, mag, adjusted = adjusted.value,
+            ExoCMD.ExoCMD_4 (planets_path.value, BD_path.value, new_planets_path.value, ax, colour, mag, adjusted = adjusted.value,
                         colourbar = colourbar.value, bb09 = bb09.value, 
                         bbmin=bbmin.value, bbmax=bbmax.value, bbinc=bbinc.value, highlight=[[hl1.value.upper(), c1.value]
                                                                                           , [hl2.value.upper(), c2.value]

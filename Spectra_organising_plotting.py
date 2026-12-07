@@ -44,7 +44,7 @@ def main_code(Pnames, Fname, Lskip):
             check = pname in fname
             if check == True:
                 data = np.genfromtxt(fname, skip_header = Lskip, unpack = True)
-                wavelength = data[0]
+                wavelength = data[1]
                 depth = data[2]
                 depth_pos_err = data[3]
                 depth_neg_err = np.abs(data[4])

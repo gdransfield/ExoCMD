@@ -14,6 +14,7 @@ import numpy as np
 from matplotlib.collections import LineCollection
 from matplotlib import cm
 from matplotlib.colors import ListedColormap, LinearSegmentedColormap
+import pandas as pd
 import warnings
 warnings.filterwarnings("ignore", category=RuntimeWarning)
 
@@ -190,7 +191,10 @@ def dwarf_abs_mag(distance_modulus, app_mag):
     abs_mags = ([])
     for each in app_mag:
         if each != -99.9:
-            abs_mag = each - distance_modulus[i]
+            if distance_modulus[i] != -9999:
+                abs_mag = each - distance_modulus[i]
+            else:
+                abs_mag = each
         else:
             abs_mag = np.log10(each)
         abs_mags.append(abs_mag)
@@ -273,6 +277,52 @@ def brown_dwarfs(bd_fname):
                    '4.5': abs_mags_dwarves_45, '5.8': abs_mags_dwarves_58, '8.0': abs_mags_dwarves_80}
     
     return dwarf_errs, SpT, abs_mags_dwarfs, BDstar_names
+
+def new_planet_mags(newpfile):
+    df = pd.read_csv(newpfile)
+    pnames = df['Planet Name']
+    jmag = np.array(df['1.25mag'])
+    jerr = (np.array(df['1.25mag_pos_err']) + np.array(df['1.25mag_neg_err']))/2
+    hmag = np.array(df['1.635mag'])
+    herr = (np.array(df['1.635mag_pos_err']) + np.array(df['1.635mag_neg_err']))/2
+    kmag = np.array(df['2.2mag'])
+    kerr = (np.array(df['2.2mag_pos_err']) + np.array(df['2.2mag_neg_err']))/2
+    Jmag = []
+    Jerr = []
+    Hmag = []
+    Herr = []
+    Kmag = []
+    Kerr = []
+    for i, mag in enumerate(jmag):
+        if jerr[i] < mag and mag > 10:
+            Jmag.append(mag)
+            Jerr.append(jerr[i])
+        else:
+            Jmag.append(np.nan)
+            Jerr.append(np.nan)
+    for i, mag in enumerate(hmag):
+        if herr[i] < mag and mag > 10:
+            Hmag.append(mag)
+            Herr.append(herr[i])
+        else:
+            Hmag.append(np.nan)
+            Herr.append(np.nan)
+    for i, mag in enumerate(kmag):
+        if kerr[i] < mag and mag > 10:
+            Kmag.append(mag)
+            Kerr.append(kerr[i])
+        else:
+            Kmag.append(np.nan)
+            Kerr.append(np.nan)
+    Jmag - np.array(Jmag)
+    Jerr = np.array(Jerr)
+    Hmag - np.array(Hmag)
+    Herr = np.array(Herr)
+    Kmag - np.array(Kmag)
+    Kerr = np.array(Kerr)
+    abs_mags = {'J': Jmag, 'H': Hmag, 'K': Kmag}
+    mag_errs = {'J': Jerr, 'H': Herr, 'K': Kerr}
+    return pnames, abs_mags, mag_errs
 
 #Errors on absolute magnitudes are taken as the errors on apparent magnitudes. 
 #The distance error makes a negligible contribution.
@@ -390,10 +440,11 @@ def add (ax, col, mag, name, col_err = 0, mag_err = 0, c = '#87F9F5'):
     return ax
 
 
-def ExoCMD_1 (pfile, bdfile, ax, colour, magnitude, adjusted = True, polynomial = True, bb09 = False, bb18 = False,
+def ExoCMD_1 (pfile, bdfile, newpfile, ax, colour, magnitude, adjusted = True, polynomial = True, bb09 = False, bb18 = False,
            bbmin = 1000, bbmax = 4000, bbinc = 1000, colourbar = False):
     abs_mags_pl1, adj_pl, pl_errs1, chem, star_names = planet_mags(pfile)
     dwarf_errs, SpT, abs_mags_dwarfs, BDstar_names = brown_dwarfs(bdfile)
+    planet_names, abs_mags_pl2, pl_errs2 = new_planet_mags(newpfile)
     
     ax.tick_params(direction = 'in', which = 'major', right = True, top = True, 
                  labelsize = 12, width = 1, length = 9)
@@ -459,15 +510,23 @@ def ExoCMD_1 (pfile, bdfile, ax, colour, magnitude, adjusted = True, polynomial 
         ax.scatter(bbcolour18, bbmag18, marker = 'd', color = 'white', edgecolor = 'grey', zorder = 10)
         ax.plot(bbcolour18, bbmag18, color = 'grey', zorder = 9)
     if polynomial == True:
-        ax.plot(np.array(poly(split[0])-poly(split[1])), poly(magnitude), c = '#F9DCFC', linewidth = 9, zorder = 0)    
+        ax.plot(np.array(poly(split[0])-poly(split[1])), poly(magnitude), c = '#F9DCFC', linewidth = 9, zorder = 0) 
+    mag_pl1 = abs_mags_pl2[magnitude]
+    col_pl1 = np.array(np.array(abs_mags_pl2[split[0]]) - np.array(abs_mags_pl2[split[1]]))
+    pl_yerr1 = pl_errs2[magnitude]
+    pl_xerr1 = np.array(np.sqrt((np.array(pl_errs2[split[0]]))**2 + (np.array(pl_errs2[split[0]]))**2))
+    ax.scatter (col_pl1, mag_pl1, c ='#4AB3E7', s=90, edgecolor = 'black', zorder = 11)
+    ax.errorbar(col_pl1, mag_pl1, fmt='none', xerr=pl_xerr1, \
+                yerr=pl_yerr1, elinewidth=1, barsabove=False, color = '#4AB3E7', zorder = 10)
     ax.invert_yaxis()
     return ax
 
 
-def ExoCMD_2 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0, bbmin = 1000, bbmax = 4000, bbinc = 1000,
+def ExoCMD_2 (pfile, bdfile, newpfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0, bbmin = 1000, bbmax = 4000, bbinc = 1000,
            colourbar = True):
     abs_mags_pl1, adj_pl, pl_errs1, chem, star_names = planet_mags(pfile)
     dwarf_errs, SpT, abs_mags_dwarfs, BDstar_names = brown_dwarfs(bdfile)
+    planet_names, abs_mags_pl2, pl_errs2 = new_planet_mags(newpfile)
     
     ax.tick_params(direction = 'in', which = 'major', right = True, top = True, 
                  labelsize = 12, width = 1, length = 9)
@@ -542,13 +601,21 @@ def ExoCMD_2 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True
         bbcolour18 = np.array(bbmags(bbbands[split[0]], 1.8, Tbb) - bbmags(bbbands[split[1]], 1.8, Tbb))
         ax.scatter(bbcolour18, bbmag18, marker = 'd', color = 'white', edgecolor = 'grey', zorder = 10)
         ax.plot(bbcolour18, bbmag18, color = 'grey', zorder = 9)
+    mag_pl1 = abs_mags_pl2[magnitude]
+    col_pl1 = np.array(np.array(abs_mags_pl2[split[0]]) - np.array(abs_mags_pl2[split[1]]))
+    pl_yerr1 = pl_errs2[magnitude]
+    pl_xerr1 = np.array(np.sqrt((np.array(pl_errs2[split[0]]))**2 + (np.array(pl_errs2[split[0]]))**2))
+    ax.scatter (col_pl1, mag_pl1, c ='#4AB3E7', s=90, edgecolor = 'black', zorder = 11)
+    ax.errorbar(col_pl1, mag_pl1, fmt='none', xerr=pl_xerr1, \
+                yerr=pl_yerr1, elinewidth=1, barsabove=False, color = '#4AB3E7', zorder = 10)
     return ax
 
 
-def ExoCMD_3 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0,
+def ExoCMD_3 (pfile, bdfile, newpfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0,
            bbmin = 1000, bbmax = 4000, bbinc = 1000, highlight = 0, colourbar = True):
     abs_mags_pl1, adj_pl, pl_errs1, chem, star_names = planet_mags(pfile)
     dwarf_errs, SpT, abs_mags_dwarfs, BDstar_names = brown_dwarfs(bdfile)
+    planet_names, abs_mags_pl2, pl_errs2 = new_planet_mags(newpfile)
     
     ax.tick_params(direction = 'in', which = 'major', right = True, top = True, 
                  labelsize = 12, width = 1, length = 9)
@@ -634,13 +701,38 @@ def ExoCMD_3 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True
         bbcolour18 = np.array(bbmags(bbbands[split[0]], 1.8, Tbb) - bbmags(bbbands[split[1]], 1.8, Tbb))
         ax.scatter(bbcolour18, bbmag18, marker = 'd', color = 'white', edgecolor = 'grey', zorder = 10)
         ax.plot(bbcolour18, bbmag18, color = 'grey', zorder = 9)
+    mag_pl1 = abs_mags_pl2[magnitude]
+    col_pl1 = np.array(np.array(abs_mags_pl2[split[0]]) - np.array(abs_mags_pl2[split[1]]))
+    pl_yerr1 = pl_errs2[magnitude]
+    pl_xerr1 = np.array(np.sqrt((np.array(pl_errs2[split[0]]))**2 + (np.array(pl_errs2[split[0]]))**2))
+    ax.scatter (col_pl1, mag_pl1, c ='#4AB3E7', s=90, edgecolor = 'black', zorder = 11)
+    ax.errorbar(col_pl1, mag_pl1, fmt='none', xerr=pl_xerr1, \
+                yerr=pl_yerr1, elinewidth=1, barsabove=False, color = '#4AB3E7', zorder = 10)
+    if highlight != 0:
+        highlight = np.array(highlight)
+        if np.shape(highlight) == (2,):
+            ind = np.argwhere (planet_names == highlight[0])
+            ax.scatter (col_pl1[ind], mag_pl1[ind], c = 'white', s = 120, marker = 'o', zorder = 14)
+            ax.scatter (col_pl1[ind], mag_pl1[ind], c = highlight[1], s = 140, marker = r'$\bigodot$', zorder = 15, label = highlight[0]+'b')
+            ax.errorbar(col_pl1[ind], mag_pl1[ind], fmt='none', xerr=float(pl_xerr1[ind]), \
+                     yerr=float(pl_yerr1[ind]), elinewidth=0.8, barsabove=False, color = highlight[1], zorder = 13)
+        else:
+            for a in highlight:
+                ind = np.argwhere (planet_names == a[0])
+                cs = a[1]
+                for i in ind:
+                    ax.scatter (col_pl1[i], mag_pl1[i], c = 'white', s = 120, marker = 'o', zorder = 14)
+                    ax.scatter (col_pl1[i], mag_pl1[i], c = cs, s = 140, marker = r'$\bigodot$', zorder = 15, label = a[0]+'b')
+                    ax.errorbar(col_pl1[i], mag_pl1[i], fmt='none', xerr=pl_xerr[i], \
+                        yerr=pl_yerr[i], elinewidth=0.8, barsabove=False, color = cs, zorder = 13)
     ax.legend(fontsize = 'large')
     return ax
 
-def ExoCMD_4 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0,
+def ExoCMD_4 (pfile, bdfile, newpfile, ax, colour, magnitude, adjusted = True, bb09 = True, bb18 = False, bb04 = False, chemical_species = 0,
            bbmin = 1000, bbmax = 4000, bbinc = 1000, highlight = 0, BDhighlight = 0, colourbar = True):
     abs_mags_pl1, adj_pl, pl_errs1, chem, star_names = planet_mags(pfile)
     dwarf_errs, SpT, abs_mags_dwarfs, BDstar_names = brown_dwarfs(bdfile)
+    planet_names, abs_mags_pl2, pl_errs2 = new_planet_mags(newpfile)
     
     ax.tick_params(direction = 'in', which = 'major', right = True, top = True, 
                  labelsize = 12, width = 1, length = 9)
@@ -743,6 +835,30 @@ def ExoCMD_4 (pfile, bdfile, ax, colour, magnitude, adjusted = True, bb09 = True
         bbcolour18 = np.array(bbmags(bbbands[split[0]], 1.8, Tbb) - bbmags(bbbands[split[1]], 1.8, Tbb))
         ax.scatter(bbcolour18, bbmag18, marker = 'd', color = 'white', edgecolor = 'grey', zorder = 10)
         ax.plot(bbcolour18, bbmag18, color = 'grey', zorder = 9)
+    mag_pl1 = abs_mags_pl2[magnitude]
+    col_pl1 = np.array(np.array(abs_mags_pl2[split[0]]) - np.array(abs_mags_pl2[split[1]]))
+    pl_yerr1 = pl_errs2[magnitude]
+    pl_xerr1 = np.array(np.sqrt((np.array(pl_errs2[split[0]]))**2 + (np.array(pl_errs2[split[0]]))**2))
+    ax.scatter (col_pl1, mag_pl1, c ='#4AB3E7', s=90, edgecolor = 'black', zorder = 11)
+    ax.errorbar(col_pl1, mag_pl1, fmt='none', xerr=pl_xerr1, \
+                yerr=pl_yerr1, elinewidth=1, barsabove=False, color = '#4AB3E7', zorder = 10)
+    if highlight != 0:
+        highlight = np.array(highlight)
+        if np.shape(highlight) == (2,):
+            ind = np.argwhere (planet_names == highlight[0])
+            ax.scatter (col_pl1[ind], mag_pl1[ind], c = 'white', s = 120, marker = 'o', zorder = 14)
+            ax.scatter (col_pl1[ind], mag_pl1[ind], c = highlight[1], s = 140, marker = r'$\bigodot$', zorder = 15, label = highlight[0]+'b')
+            ax.errorbar(col_pl1[ind], mag_pl1[ind], fmt='none', xerr=float(pl_xerr1[ind]), \
+                         yerr=float(pl_yerr1[ind]), elinewidth=0.8, barsabove=False, color = highlight[1], zorder = 13)
+        else:
+            for a in highlight:
+                ind = np.argwhere (planet_names == a[0])
+                cs = a[1]
+                for i in ind:
+                    ax.scatter (col_pl1[i], mag_pl1[i], c = 'white', s = 120, marker = 'o', zorder = 14)
+                    ax.scatter (col_pl1[i], mag_pl1[i], c = cs, s = 140, marker = r'$\bigodot$', zorder = 15, label = a[0]+'b')
+                    ax.errorbar(col_pl1[i], mag_pl1[i], fmt='none', xerr=pl_xerr[i], \
+                            yerr=pl_yerr[i], elinewidth=0.8, barsabove=False, color = cs, zorder = 13)
     ax.legend(fontsize = 'large')
     return ax
 
