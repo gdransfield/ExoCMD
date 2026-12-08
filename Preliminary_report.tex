@@ -1,0 +1,88 @@
+\documentclass[12pt]{article}
+
+\usepackage{siunitx}
+\usepackage{hyperref}
+\usepackage{natbib,har2nat,url}
+\usepackage{amsmath}
+\usepackage{lipsum}
+\usepackage{geometry}
+\usepackage[font=small]{caption}
+\usepackage{graphicx}
+
+\geometry{margin=2cm}
+
+\begin{document}
+
+\title{Preliminary Report: Using Brown Dwarfs To Model Hot Jupiters With Colour Magnitude Diagrams}
+\author{Luke Brooker}
+\date{11/12/2026}
+
+\maketitle
+
+\begin{abstract}
+dont know if I will need this
+\end{abstract}
+
+\section{Introduction to Exoplanets}
+\label{intro}
+Exoplanets are planets which orbit stars other than our own. The first to be confirmed was 51 Peg b in 1995 by Michel Mayor and Didier Queloz \cite{Cenadelli2018}. For which they shared the physics Nobel Prize in 2019. Since then, 6476 exoplanets have been discovered and confirmed with even more awaiting confirmation \cite{Christiansen_2025}. Studying exoplanets can give us insights into how planets form around stars and thus one of the ways our universe came to be the way it is. We can also search for alien life on other planets by observing their atmospheres which would change the way we see life in the universe.
+
+\subsection{Colour Magnitude Diagrams}
+\label{cmds}
+One of the ways we can gain insights into exoplanets we observe is by plotting them on a colour magnitude diagram (henceforth known as CMD) or sometimes known as a Hertzsprung-Russsell diagram, named after the people who first coined the idea \cite{1978PhT....31c..32D}. CMDs consist of a magnitude (a measure of brightness), measured within a particular wavelength band, plotted against a magnitude in one wavelength band subtracted from a magnitude in another wavelength band, which is analogous to a colour. CMDs work best with large datasets which can form a population which new discoveries can then be compared to. They are usually used in stellar physics where the different stages of stellar evolution can be seen such as the main sequence branch and the red and white dwarf regions. We seek to apply this same logic to exoplanets observed by the James Webb Space Telescope (JWST), following the work of \cite{2020MNRAS.499..505D}.
+
+\subsection{Why Look at Brown Dwarfs}
+\label{bds}
+While I will be researching irradiated brown dwarfs my partner Laiba will be researching planetary hotspots. Brown dwarfs are bodies which are too massive to be classified as planets but not massive enough to ignite fusion in their cores, so cannot be classified as stars. In particular, brown dwarfs closely orbiting white dwarfs become heavily irradiated \cite{2019hst..prop15947A} \cite{2025ApJ...979..231A} and end up having atmospheres which appear very similar to that of Hot Jupiters\footnote{These are planets with similar mass to Jupiter which orbit tightly to their host stars or otherwise have high external temperatures.} \cite{2020ApJ...905..163L}. This is advantageous as brown dwarfs tend to be larger in size than their white dwarf companions and with white dwarfs having low flux compared to other stars this gives a very high singal to noise ratio (SNR) on the brown dwarf data. In contrast, Hot Jupiters are smaller that brown dwarfs and tend to orbit much brighter stars, giving a much lower SNR \cite{2023ApJ...948..129A}. This means that brown dwarfs offer much superior data for studying irradiated atmospheres and can be extrapolated to tell us about Hot Jupiters and their evolution as well.
+
+\section{Methods}
+\label{methods}
+
+\subsection{Secondary Eclipses of Planets Behind Stars}
+\label{2ndeclipse}
+We seek to observe secondary eclipses as this allows us to see the full dayside atmosphere of the planet \cite{Alonso2018}. This gives a complete picture of the planets atmosphere by integrating the measured flux over the planetary surface. We prefer this in comparison to primary eclipses, otherwise known as transits, which rely on the stellar light passing through the edges of the atmosphere as the planet moves in front of the star \cite{winn2014transitsoccultations}. This view of the atmosphere is much more limited and therefore we will be sticking to observations of secondary eclipses.
+
+\subsection{Spectra}
+\label{spectra}
+We will look for observations of secondary eclipses in multiple wavelength bands and combine them to create a spectra of flux against wavelength. We will then integrate the flux over wavelength ranges corresponding to the filters used in observation. We also need to ensure that the spectra data are calibrated so that the sensitivity in each wavelength bin is the same. In figure(\ref{fig:wasp80spectra}) we show an example of a spectra made from eclipse observation data from JWST \cite{Christiansen_2025} of the planet WASP-80-b. We look to make a toolkit which can take spectral data and integrate over wavelength ranges given by a user to calculate an absolute magnitude\footnote{An absolute magnitude is a magnitude which has been calibrated to a distance of $10 parsecs$ or $\sim3\times10^{14}km$} in said given wavelength bands for any planet using equations(\ref{eq:appmag} and \ref{eq:absmag}).
+
+\begin{equation}
+    m_p = -2.5log_{10}\left(\frac{F_p}{F_s}\right) + m_s
+\label{eq:appmag}
+\end{equation}
+
+\begin{equation}
+    M_p = m_p -5log_{10}\left(\frac{d}{10}\right)
+\label{eq:absmag}
+\end{equation}
+
+Where $M_p$, $m_p$ and $F_p$ are the absolute magnitude, apparent magnitude\footnote{The magnitude as measured from Earth} and flux of the planet and $m_s$ and $F_s$ are the magnitude and flux of the star and $d$ is the distance to the star from Earth. We use the distance to the star as the distance between the star and the exoplanet is negligible compared to the distance between Earth and the star.
+ 
+\subsection{Colour Magnitude Diagrams in Practise}
+\label{cmds2}
+We will start by taking the publicly available CMD plotting toolkit published by \cite{2020MNRAS.499..505D}. We will then adapt this to add new planets and wavelength bands which have been observed by JWST.
+
+\section{Preliminary Results}
+\label{prelim}
+spectra and cmds with added planets
+
+\begin{figure}[!h]
+    \centering
+    \includegraphics[width=0.5\textwidth]{emission spectra plots output/WASP_80_b.png}
+    \caption{Example of a spectra: JWST observed spectra for the planet WASP-80-b. Data from \cite{Christiansen_2025}}
+    \label{fig:wasp80spectra}
+\end{figure}
+
+\section{Future Plans}
+\label{plans}
+talk about what we hope to have done by the end
+
+\section{Conclusion}
+\label{conclusion}
+sum up everything
+
+\section{Bibliography}
+\bibliographystyle{agsm}
+\bibliography{references}
+
+\end{document}
