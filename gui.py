@@ -22,7 +22,7 @@ BD_path = widgets.Text(
     style = style
 )
 new_planets_path = widgets.Text(
-    value='depth to mag output/planet mags/jwst_test9',
+    value='depth to mag output/planet mags/jwst_test16.csv',
     placeholder='Paste here',
     description='Path to new planet database:',
     disabled=False,

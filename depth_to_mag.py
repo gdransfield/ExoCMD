@@ -38,6 +38,9 @@ def find_stellar_mag(fname, outname, btype):
     df = pd.DataFrame(output)
     df.to_csv('depth to mag output/stellar mags/' + outname + '.csv')
 
+def gaussian(mean, sd, xrange):
+    return np.random.normal(loc = mean, scale = sd, size = xrange)
+
 def find_distance(pname, btype):
     if btype == 'planet':
         vals = nea.query_object(pname, table = 'pscomppars', select = 'sy_dist, sy_disterr1, sy_disterr2')[0]
@@ -168,14 +171,26 @@ def calculations(Bands, Fname, interval, outfilename1, outfilename2, dtype, btyp
                 output[str(b) + 'mag_neg_err'].append(float(namerr))
                 continue
             else:
-                IntDepth = np.trapz(y = Drange, x = Wrange)/len(Drange)
-                IPDerr = np.sqrt(np.sum(PDErange**2)/(len(PDErange)))
-                INDerr = np.sqrt(np.sum(NDErange**2)/(len(NDErange)))
+                Err = (PDErange + NDErange)/2
+                Sample_Depth = np.array([])
+                baseline = Wrange[1] - Wrange[0]
+                for n, d in enumerate(Drange):
+                    if n > 0:
+                        diff = Wrange[n] - Wrange[n - 1]
+                        xrange = int(np.round((np.abs(diff)/np.abs(baseline))*101))
+                    else:
+                        diff = Wrange[n] - Wrange[n + 1]
+                        xrange = int(np.round((np.abs(diff)/np.abs(baseline))*101))
+                    sample_depth = gaussian(d, Err[n], xrange)
+                    sample_depth[sample_depth < 0] = 0
+                    Sample_Depth = np.concatenate((Sample_Depth, sample_depth))
+                IntDepth = np.mean(Sample_Depth)
+                IDerr = np.std(Sample_Depth)/np.sqrt(len(Sample_Depth))
                 absmag = pdepth_to_absmag(pname, IntDepth, dtype, sbands[i], btype)
-                pamerr = np.abs(dta_err_prop(IntDepth, IPDerr, dist, pderr))
-                namerr = np.abs(dta_err_prop(IntDepth, INDerr, dist, nderr))
+                pamerr = np.abs(dta_err_prop(IntDepth, IDerr, dist, pderr))
+                namerr = pamerr
                 output[str(b) + 'mag'].append(absmag)
                 output[str(b) + 'mag_pos_err'].append(pamerr)
                 output[str(b) + 'mag_neg_err'].append(namerr)
     df2 = pd.DataFrame(output)
-    df2.to_csv('depth to mag output/' + btype + ' mags/' + outfilename1 + '.csv')
+    df2.to_csv('depth to mag output/' + btype + ' mags/' + outfilename1 + '.csv', index = False)

@@ -44,7 +44,7 @@ def main_code(Pnames, Fname, Lskip):
             check = pname in fname
             if check == True:
                 data = np.genfromtxt(fname, skip_header = Lskip, unpack = True)
-                wavelength = data[1]
+                wavelength = data[0]
                 depth = data[2]
                 depth_pos_err = data[3]
                 depth_neg_err = np.abs(data[4])
@@ -65,11 +65,10 @@ def main_code(Pnames, Fname, Lskip):
         DepthPosErr = np.array(DepthPosErr)
         DepthNegErr = np.array(DepthNegErr)
 
-        WavelengthPosSort = Wavelength.argsort()
-        WavelengthSorted = np.array(Wavelength[WavelengthPosSort])
-        DepthSorted = np.array(Depth[WavelengthPosSort])
-        DepthPosErrSorted = np.array(DepthPosErr[WavelengthPosSort])
-        DepthNegErrSorted = np.array(DepthNegErr[WavelengthPosSort])
+        WavelengthSorted, i = np.unique(Wavelength, return_index = True)
+        DepthSorted = Depth[np.sort(i)]
+        DepthPosErrSorted = DepthPosErr[np.sort(i)]
+        DepthNegErrSorted = DepthNegErr[np.sort(i)]
 
         SortedData = {'Wavelength(microns)': WavelengthSorted, 
                       'Depth(%)': DepthSorted, 
